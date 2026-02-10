@@ -1,72 +1,106 @@
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function Hero() {
-  const [spin, setSpin] = useState(false)
-  const navigate = useNavigate()
+  const [sparks, setSparks] = useState([]);
+  const navigate = useNavigate();
+  const coreRef = useRef(null);
+
+  const ecoImages = [
+    "https://images.unsplash.com/photo-1497436072909-60f360e1d4b1",
+    "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+    "https://images.unsplash.com/photo-1466611653911-95081537e5b7",
+    "https://images.unsplash.com/photo-1501004318641-b39e6451bec6",
+    "https://images.unsplash.com/photo-1473773508845-188df298d2d1",
+    "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09",
+    "https://images.unsplash.com/photo-1502082553048-f009c37129b9",
+  ];
+
+  const clickEffect = () => {
+    const id = Date.now();
+
+    // generate wheel sparks
+    const newSparks = Array.from({ length: 14 }).map((_, i) => ({
+      id: id + i,
+      angle: (i / 14) * 360,
+    }));
+
+    setSparks(newSparks);
+
+    setTimeout(() => navigate("/donate"), 420);
+    setTimeout(() => setSparks([]), 900);
+  };
 
   return (
     <section className="relative min-h-screen flex items-center justify-center text-center px-6 pt-40 overflow-hidden">
       
-      {/* ambient light */}
-      <div className="absolute w-[800px] h-[800px] bg-green-500/10 rounded-full blur-[180px]" />
+      <div className="absolute w-[900px] h-[900px] bg-green-500/10 rounded-full blur-[200px]" />
 
-      {/* SIDE IMAGES */}
-      <img
-        src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09"
-        className="hidden lg:block absolute left-20 top-44 w-40 h-40 object-cover rounded-full border border-white/10 opacity-70 hover:opacity-100 transition"
-      />
-      <img
-        src="https://images.unsplash.com/photo-1527549993586-dff825b37782"
-        className="hidden lg:block absolute right-20 bottom-36 w-44 h-44 object-cover rounded-full border border-white/10 opacity-70 hover:opacity-100 transition"
-      />
+      {/* RANDOM FLOATING ORBS */}
+      {ecoImages.map((img, i) => (
+        <div
+          key={i}
+          className="eco-orb"
+          style={{
+            left: `${10 + Math.random() * 70}%`,
+            top: `${18 + Math.random() * 55}%`,
+            animationDuration: `${10 + Math.random() * 8}s`,
+          }}
+        >
+          <img src={img} className="w-full h-full object-cover rounded-full" />
+        </div>
+      ))}
 
       <div className="relative z-10 max-w-4xl">
-        
-        {/* headline */}
-        <h1 className="text-4xl md:text-6xl font-bold text-white leading-tight">
+        <h1 className="text-4xl md:text-6xl font-bold text-white leading-tight tracking-tight">
           Sustainable Giving  
           <span className="block text-green-400">
             Made Effortless
           </span>
         </h1>
 
-        {/* sub */}
-        <p className="mt-6 text-gray-400 text-lg">
+        <p className="mt-6 text-gray-400 text-lg max-w-2xl mx-auto">
           Donate unused goods, reduce waste, and create measurable impact
           through verified NGOs near you.
         </p>
 
-        {/* CTA CIRCLE */}
+        {/* MAIN CORE */}
         <div className="mt-14 flex justify-center">
           <div
-            onClick={() => navigate("/donate")}
-            onMouseEnter={() => setSpin(true)}
-            onAnimationEnd={() => setSpin(false)}
-            className={`relative w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden cursor-pointer ${
-              spin ? "animate-spinFast shadow-[0_0_100px_#22c55e88]" : ""
-            }`}
+            ref={coreRef}
+            onClick={clickEffect}
+            className="donate-core group"
           >
+            {/* Spinning Rim */}
+            <div className="rim" />
+
             <img
               src="https://images.unsplash.com/photo-1501004318641-b39e6451bec6"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover scale-[1.02]"
             />
 
-            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-              <span className="text-white font-semibold text-xl">
-                Donate
-              </span>
+            {/* Better Donate Label */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="donate-pill">
+                Donate Now
+              </div>
             </div>
+
+            {/* Wheel Sparks */}
+            {sparks.map((s) => (
+              <span
+                key={s.id}
+                className="spark"
+                style={{
+                  transform: `rotate(${s.angle}deg) translate(132px)`,
+                }}
+              />
+            ))}
           </div>
         </div>
 
-        {/* TRUST BADGES */}
-        <div className="mt-12 text-sm text-gray-500">
-          Trusted by donors • Verified NGOs
-        </div>
-
-        {/* STATS */}
-        <div className="mt-10 grid grid-cols-3 gap-6 text-white">
+        {/* Stats */}
+        <div className="mt-12 grid grid-cols-3 gap-6 text-white">
           <div>
             <p className="text-2xl font-bold text-green-400">12K+</p>
             <p className="text-xs text-gray-400">Households</p>
@@ -80,15 +114,106 @@ export default function Hero() {
             <p className="text-xs text-gray-400">Reached</p>
           </div>
         </div>
-
       </div>
 
-      {/* SCROLL INDICATOR */}
-      <div className="absolute bottom-10 flex flex-col items-center text-gray-500 text-xs">
-        <span>Scroll</span>
-        <div className="w-[2px] h-6 bg-gray-600 mt-2 animate-bounce" />
-      </div>
+      {/* ===== STYLES ===== */}
+      <style jsx>{`
 
+        /* RANDOM FLOAT */
+        .eco-orb {
+          position: absolute;
+          width: 84px;
+          height: 84px;
+          border-radius: 50%;
+          border: 1px solid rgba(255,255,255,.12);
+          opacity: 0.88;
+          animation: wander infinite ease-in-out,
+                     glow 4s infinite ease-in-out;
+          filter: drop-shadow(0 0 20px rgba(34,197,94,.25));
+        }
+
+        @keyframes wander {
+          0% { transform: translate(0,0); }
+          25% { transform: translate(18px,-14px); }
+          50% { transform: translate(-12px,16px); }
+          75% { transform: translate(14px,10px); }
+          100% { transform: translate(0,0); }
+        }
+
+        @keyframes glow {
+          0%,100% { box-shadow: 0 0 12px rgba(34,197,94,.3); }
+          50% { box-shadow: 0 0 28px rgba(34,197,94,.6); }
+        }
+
+        /* MAIN CORE */
+        .donate-core {
+          position: relative;
+          width: 260px;
+          height: 260px;
+          border-radius: 50%;
+          overflow: hidden;
+          cursor: pointer;
+          transition: all .4s ease;
+          box-shadow: 0 0 80px rgba(34,197,94,.25);
+        }
+
+        .donate-core:hover {
+          transform: scale(1.02);
+        }
+
+        /* Spinning Rim */
+        .rim {
+          position: absolute;
+          inset: 0;
+          border-radius: 50%;
+          border: 3px solid rgba(34,197,94,.6);
+          animation: rimSpin 6s linear infinite;
+          pointer-events: none;
+        }
+
+        @keyframes rimSpin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+
+        /* Donate Pill */
+        .donate-pill {
+          background: rgba(0,0,0,.55);
+          backdrop-filter: blur(8px);
+          padding: 10px 22px;
+          border-radius: 999px;
+          color: white;
+          font-weight: 600;
+          letter-spacing: .5px;
+          border: 1px solid rgba(255,255,255,.2);
+          transition: all .3s;
+        }
+
+        .group:hover .donate-pill {
+          background: rgba(0,0,0,.75);
+          transform: scale(1.05);
+        }
+
+        /* Wheel Sparks */
+        .spark {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 5px;
+          height: 5px;
+          background: #22c55e;
+          border-radius: 50%;
+          transform-origin: 0 0;
+          animation: sparkFly .8s ease-out forwards;
+          box-shadow: 0 0 10px #22c55e;
+        }
+
+        @keyframes sparkFly {
+          from { opacity: 1; }
+          to { opacity: 0; transform: rotate(var(--a)) translate(160px); }
+        }
+
+      `}</style>
     </section>
-  )
+  );
 }

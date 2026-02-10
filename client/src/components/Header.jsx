@@ -3,11 +3,17 @@ import { useNavigate } from "react-router-dom";
 
 export default function Header() {
   const [user, setUser] = useState(null);
+  const [coins, setCoins] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
     const stored = localStorage.getItem("user");
-    if (stored) setUser(JSON.parse(stored));
+    if (stored) {
+      const u = JSON.parse(stored);
+      setUser(u);
+
+      if (u.coins) setCoins(u.coins);
+    }
   }, []);
 
   const handleLogout = () => {
@@ -18,10 +24,9 @@ export default function Header() {
     window.location.reload();
   };
 
-  // 🔥 CORRECT CENTRAL NAVIGATION
   const goHome = () => {
     if (user?.role === "ngo") {
-      navigate("/ngo-dashboard");   // ✅ FIXED
+      navigate("/ngo-dashboard");
     } else {
       navigate("/");
     }
@@ -29,7 +34,7 @@ export default function Header() {
 
   const goProfile = () => {
     if (user?.role === "ngo") {
-      navigate("/ngo/profile");     // ✅ matches App.jsx
+      navigate("/ngo/profile");
     } else {
       navigate("/profile");
     }
@@ -48,7 +53,7 @@ export default function Header() {
             </span>
           </div>
 
-          {/* NAV */}
+          {/* NAVIGATION */}
           <div className="hidden md:flex gap-10 text-gray-300 text-sm">
             <span onClick={goHome} className="hover:text-green-400 cursor-pointer">
               Home
@@ -68,7 +73,8 @@ export default function Header() {
               Contact
             </span>
 
-            {user?.role === "user" && (
+            {/* ✅ FIXED: Donate button visible for ANY logged-in user */}
+            {user && (
               <span
                 onClick={() => navigate("/donate")}
                 className="hover:text-green-400 cursor-pointer"
@@ -82,11 +88,22 @@ export default function Header() {
           <div className="flex items-center gap-5">
             {user ? (
               <>
+                {/* COINS USING YOUR coin.png */}
+                <div className="flex items-center gap-2 text-green-400">
+                  <img
+                    src="/coin.png"
+                    className="w-5 h-5"
+                    alt="e-coin"
+                  />
+                  <span className="text-sm">
+                    {coins} e-coins
+                  </span>
+                </div>
+
                 <span className="text-green-400 text-sm">
                   Hi, {user.name}
                 </span>
 
-                {/* 🔥 AVATAR CLICK → CORRECT PROFILE */}
                 <img
                   src={user.photo || "/default-avatar.png"}
                   onClick={goProfile}
