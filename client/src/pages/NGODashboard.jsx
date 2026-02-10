@@ -13,6 +13,7 @@ export default function NGODashboard() {
     shortDesc: "",
     longDesc: "",
     otherReq: "",
+    acceptedDonations: [], // added field for donation types
   });
 
   const handleChange = (e) => {
@@ -43,10 +44,6 @@ export default function NGODashboard() {
     };
   }, []);
 
-  /* Floating star motion */
-  const starX = 50 + Math.sin(time) * 25;
-  const starY = 180 + scrollY * 0.2 + Math.cos(time * 1.5) * 20;
-
   return (
     <>
       <Header />
@@ -73,20 +70,6 @@ export default function NGODashboard() {
           className="absolute right-[-300px] w-[700px] h-[700px] bg-green-400/10 blur-[180px] rounded-full"
           style={{ top: 400 + scrollY * 0.25 }}
         />
-
-        {/* Floating twinkling star */}
-        <div
-          className="fixed z-40 text-2xl select-none pointer-events-none transition-transform duration-300"
-          style={{
-            top: starY,
-            left: `${starX}%`,
-            filter: "drop-shadow(0 0 14px rgba(255,255,255,0.9))",
-            transform: `scale(${1 + Math.sin(time * 3) * 0.1})`,
-            opacity: 0.85 + Math.sin(time * 4) * 0.15,
-          }}
-        >
-          ✨
-        </div>
 
         {/* Hero */}
         <section className="relative max-w-7xl mx-auto px-6 text-center mb-24 z-10">
@@ -181,6 +164,47 @@ export default function NGODashboard() {
                 placeholder="Anything else we should know"
                 className="bg-gray-800 rounded-xl px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-400 transition resize-none"
               />
+            </div>
+
+            {/* ===== ACCEPTED DONATIONS TAGS ===== */}
+            <div className="grid gap-2">
+              <label className="text-gray-300 font-medium">Accepted Donations</label>
+              <div className="flex flex-wrap gap-3 mt-2">
+                {[
+                  "Food",
+                  "Clothes",
+                  "Miscellaneous",
+                  "Electronics",
+                  "Metals",
+                  "Paper",
+                  "Books",
+                  "Plastic",
+                ].map((item) => (
+                  <button
+                    type="button"
+                    key={item}
+                    onClick={() => {
+                      setFormData((prev) => {
+                        const current = prev.acceptedDonations || [];
+                        return {
+                          ...prev,
+                          acceptedDonations: current.includes(item)
+                            ? current.filter((i) => i !== item)
+                            : [...current, item],
+                        };
+                      });
+                    }}
+                    className={`px-4 py-2 rounded-xl font-medium transition-all duration-200
+                      ${
+                        formData.acceptedDonations?.includes(item)
+                          ? "bg-green-500 text-black shadow-[0_0_30px_rgba(34,197,94,0.6)]"
+                          : "bg-gray-800 text-gray-300 hover:bg-green-400/40"
+                      }`}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <button

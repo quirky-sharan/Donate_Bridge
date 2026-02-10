@@ -5,83 +5,92 @@ import Header from "../components/Header";
 export default function Donate() {
   const [visible, setVisible] = useState(false);
   const [loadedImages, setLoadedImages] = useState({});
-  const navigate = useNavigate();   // ✅ NEW
+  const [history, setHistory] = useState([]);
+
+  const navigate = useNavigate();
+  const token = localStorage.getItem("token");
 
   useEffect(() => {
     setTimeout(() => setVisible(true), 100);
+
+    // ✅ FIXED → PORT 5000
+    if (token) {
+      fetch("http://localhost:5000/donations/my-donations", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+        .then(async (res) => {
+          const text = await res.text();
+          try {
+            return JSON.parse(text);
+          } catch {
+            return [];
+          }
+        })
+        .then(setHistory)
+        .catch(() => setHistory([]));
+    }
   }, []);
 
+  // ✅ FIXED → PORT 5000
+  const quickDonate = async (category) => {
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    try {
+      await fetch("http://localhost:5000/donations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          items: category,
+          quantity: 1,
+        }),
+      });
+
+      const res = await fetch(
+        "http://localhost:5000/donations/my-donations",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const text = await res.text();
+      try {
+        setHistory(JSON.parse(text));
+      } catch {
+        setHistory([]);
+      }
+
+      navigate(`/${category.toLowerCase()}`);
+    } catch (e) {
+      alert("Cannot connect to backend on port 5000");
+    }
+  };
+
   const categories = [
-    {
-      title: "Clothes",
-      icon: "👕",
-      desc: "Wearables, blankets, footwear.",
-      image:
-        "https://images.pexels.com/photos/934070/pexels-photo-934070.jpeg",
-      path: "/clothes",   // ✅ NEW
-    },
-    {
-      title: "Food",
-      icon: "🍱",
-      desc: "Cooked or packaged meals.",
-      image:
-        "https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg",
-      path: "/food",
-    },
-    {
-      title: "Plastic",
-      icon: "♻️",
-      desc: "Reusable or recyclable plastic.",
-      image:
-        "https://images.pexels.com/photos/802221/pexels-photo-802221.jpeg",
-      path: "/plastic",
-    },
-    {
-      title: "Metals",
-      icon: "🔩",
-      desc: "Utensils, scrap, containers.",
-      image:
-        "https://images.pexels.com/photos/209235/pexels-photo-209235.jpeg",
-      path: "/metals",
-    },
-    {
-      title: "Paper",
-      icon: "📄",
-      desc: "Books, newspapers, cartons.",
-      image:
-        "https://images.pexels.com/photos/590493/pexels-photo-590493.jpeg",
-      path: "/paper",
-    },
-    {
-      title: "Electronics",
-      icon: "💻",
-      desc: "Phones, laptops, appliances.",
-      image:
-        "https://images.pexels.com/photos/356056/pexels-photo-356056.jpeg",
-      path: "/electronics",
-    },
-    {
-      title: "Miscellaneous",
-      icon: "📦",
-      desc: "Other usable household items.",
-      image:
-        "https://images.pexels.com/photos/4246112/pexels-photo-4246112.jpeg",
-      path: "/misc",
-    },
+    { title: "Clothes", icon: "👕", desc: "Wearables, blankets, footwear.", image: "https://images.pexels.com/photos/934070/pexels-photo-934070.jpeg" },
+    { title: "Food", icon: "🍱", desc: "Cooked or packaged meals.", image: "https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg" },
+    { title: "Plastic", icon: "♻️", desc: "Reusable or recyclable plastic.", image: "https://images.pexels.com/photos/802221/pexels-photo-802221.jpeg" },
+    { title: "Metals", icon: "🔩", desc: "Utensils, scrap, containers.", image: "https://images.pexels.com/photos/209235/pexels-photo-209235.jpeg" },
+    { title: "Paper", icon: "📄", desc: "Books, newspapers, cartons.", image: "https://images.pexels.com/photos/590493/pexels-photo-590493.jpeg" },
+    { title: "Electronics", icon: "💻", desc: "Phones, laptops, appliances.", image: "https://images.pexels.com/photos/356056/pexels-photo-356056.jpeg" },
+    { title: "Miscellaneous", icon: "📦", desc: "Other usable household items.", image: "https://images.pexels.com/photos/4246112/pexels-photo-4246112.jpeg" },
   ];
 
   return (
     <div className="min-h-screen bg-brand-bg text-white">
       <Header />
 
-      <section className="pt-40 px-6 pb-28 relative overflow-hidden">
-        
-        <div className="absolute inset-0 flex justify-center pointer-events-none">
-          <div className="w-[900px] h-[300px] bg-green-500/10 blur-[140px] rounded-full" />
-        </div>
-
-        <div className="relative max-w-6xl mx-auto text-center">
-          
+      <section className="pt-40 px-6 pb-28">
+        <div className="max-w-6xl mx-auto text-center">
           <h1 className="text-4xl md:text-5xl font-bold">
             Choose what you want to donate
           </h1>
@@ -90,62 +99,41 @@ export default function Donate() {
             Select a category and we’ll connect you with the right NGO.
           </p>
 
-          {/* GRID */}
+          {history.length > 0 && (
+            <div className="mb-10 text-left bg-white/5 p-4 rounded-xl">
+              <h2 className="text-lg mb-2">Your Recent Donations</h2>
+
+              {history.map((d, i) => (
+                <div key={i} className="text-sm text-white/70">
+                  {d.items} — {d.status}
+                </div>
+              ))}
+            </div>
+          )}
+
           <div className="grid md:grid-cols-3 gap-10">
             {categories.map((item, i) => (
               <div
                 key={i}
-                onClick={() => navigate(item.path)}   // ✅ CHANGE
-                className="group relative rounded-2xl p-[1px] transition duration-500 cursor-pointer bg-gradient-to-b from-white/20 to-white/5 hover:from-green-400/40 hover:to-green-600/20"
-                style={{
-                  transitionDelay: `${i * 80}ms`,
-                  transform: visible ? "translateY(0)" : "translateY(20px)",
-                  opacity: visible ? 1 : 0,
-                }}
+                onClick={() => quickDonate(item.title)}
+                className="rounded-2xl p-10 cursor-pointer bg-white/[0.04]"
               >
-                <div className="relative overflow-hidden backdrop-blur-xl bg-white/[0.04] border border-white/10 rounded-2xl p-10 h-full hover:-translate-y-2 transition-all duration-500">
-                  
-                  {!loadedImages[i] && (
-                    <div className="absolute inset-0 bg-white/5 animate-pulse" />
-                  )}
+                <div className="text-4xl mb-5">{item.icon}</div>
 
-                  <img
-                    src={item.image}
-                    onLoad={() =>
-                      setLoadedImages((prev) => ({ ...prev, [i]: true }))
-                    }
-                    className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${
-                      loadedImages[i]
-                        ? "opacity-10 blur-0 scale-100"
-                        : "opacity-0 blur-xl scale-110"
-                    } group-hover:opacity-10`}
-                  />
+                <h3 className="text-xl font-semibold mb-2">
+                  {item.title}
+                </h3>
 
-                  <div className="absolute inset-0 bg-gradient-to-b from-black/10 to-black/40" />
+                <p className="text-white/60 text-sm">
+                  {item.desc}
+                </p>
 
-                  <div className="relative">
-                    <div className="text-4xl mb-5 transform group-hover:scale-110 transition">
-                      {item.icon}
-                    </div>
-
-                    <h3 className="text-xl font-semibold text-white/90 mb-2">
-                      {item.title}
-                    </h3>
-
-                    <p className="text-white/60 text-sm">
-                      {item.desc}
-                    </p>
-
-                    <div className="mt-6 text-green-400 text-sm flex items-center gap-2 opacity-0 group-hover:opacity-100 transition">
-                      Continue →
-                    </div>
-                  </div>
-
+                <div className="mt-6 text-green-400 text-sm">
+                  Continue →
                 </div>
               </div>
             ))}
           </div>
-
         </div>
       </section>
     </div>

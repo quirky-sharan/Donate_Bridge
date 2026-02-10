@@ -12,22 +12,30 @@ import Metals from "./pages/Metals";
 import Paper from "./pages/Paper";
 import Electronics from "./pages/Electronics";
 import Misc from "./pages/Misc";
+
 import Profile from "./pages/Profile";
-import NGODashboard from "./pages/NGODashboard"; // NGO Dashboard page
+import NGOProfile from "./pages/ngo/Profile";
+
+// ✅ YOUR ACTUAL DASHBOARD FILE
+import NGODashboard from "./pages/NGODashboard";
+
 import ProtectedRoute from "./components/ProtectedRoute";
 import WhyUs from "./components/WhyUs";
-import Contact from "./pages/Contact"; // Contact page
+import Contact from "./pages/Contact";
+
+import { AuthProvider } from "./context/AuthContext";
 
 export default function App() {
   return (
-    <>
+    <AuthProvider>
       <Header />
+
       <Routes>
-        {/* Public Routes */}
         <Route path="/" element={<Home />} />
         <Route path="/donate" element={<Donate />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+
         <Route path="/clothes" element={<Clothes />} />
         <Route path="/food" element={<Food />} />
         <Route path="/plastic" element={<Plastic />} />
@@ -35,10 +43,11 @@ export default function App() {
         <Route path="/paper" element={<Paper />} />
         <Route path="/electronics" element={<Electronics />} />
         <Route path="/misc" element={<Misc />} />
+
         <Route path="/why-us" element={<WhyUs />} />
         <Route path="/contact" element={<Contact />} />
 
-        {/* Protected Routes */}
+        {/* USER PROFILE */}
         <Route
           path="/profile"
           element={
@@ -48,15 +57,26 @@ export default function App() {
           }
         />
 
+        {/* ✅ NGO DASHBOARD – EXACT PATH YOU USE */}
         <Route
           path="/ngo-dashboard"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute role="ngo">
               <NGODashboard />
             </ProtectedRoute>
           }
         />
+
+        {/* NGO PROFILE */}
+        <Route
+          path="/ngo/profile"
+          element={
+            <ProtectedRoute role="ngo">
+              <NGOProfile />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
-    </>
+    </AuthProvider>
   );
 }

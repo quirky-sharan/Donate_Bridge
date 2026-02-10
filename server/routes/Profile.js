@@ -4,37 +4,56 @@ import authMiddleware from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
+// GET user profile
 router.get("/", authMiddleware, async (req, res) => {
-  const { rows } = await pool.query(
-    "SELECT * FROM user_profiles WHERE user_id = $1",
-    [req.user.id]
-  );
-  res.json(rows[0]);
+  try {
+    const { rows } = await pool.query(
+      "SELECT * FROM users WHERE firebase_uid=$1",
+      [req.user.uid]
+    );
+    res.json(rows[0]);
+  } catch (error) {
+    console.error("🔥 Profile GET error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
 });
 
+// POST or UPDATE user profile
 router.post("/", authMiddleware, async (req, res) => {
-  const { phone, address } = req.body;
+  try {
+    const { phone, address } = req.body;
 
-  await pool.query(
-    `INSERT INTO user_profiles
-     (user_id, phone, address_line1, address_line2, city, state, pincode, country)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
-     ON CONFLICT (user_id) DO UPDATE SET
-     phone=$2, address_line1=$3, address_line2=$4, city=$5,
-     state=$6, pincode=$7, country=$8`,
-    [
-      req.user.id,
-      phone,
-      address.line1,
-      address.line2,
-      address.city,
-      address.state,
-      address.pincode,
-      address.country,
-    ]
-  );
+    if (!address) {
+      return res.status(400).json({ message: "Address is required" });
+    }
 
-  res.json({ message: "Profile saved" });
+    await pool.query(
+      `UPDATE users SET
+        phone=$2,
+        address_line1=$3,
+        address_line2=$4,
+        city=$5,
+        state=$6,
+        pincode=$7,
+        country=$8
+       WHERE firebase_uid=$1`,
+      [
+        req.user.uid,
+        phone,
+        address.line1,
+        address.line2,
+        address.city,
+        address.state,
+        address.pincode,
+        address.country,
+      ]
+    );
+
+    res.json({ message: "Profile updated" });
+  } catch (error) {
+    console.error("🔥 Profile POST error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
 });
 
 export default router;
