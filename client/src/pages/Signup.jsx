@@ -4,19 +4,47 @@ import { signInWithPopup } from "firebase/auth";
 import { auth, provider } from "../firebase";
 import { useNavigate } from "react-router-dom";
 
+// ✅ Auto switch between local & railway
+const API_BASE =
+  import.meta.env.VITE_BACKEND_URL ||
+  "http://localhost:5000";
+
 export default function Signup() {
-  const [role, setRole] = useState(null); // null = no choice yet
+  const [role, setRole] = useState(null);
   const navigate = useNavigate();
 
   const handleGoogleSignup = async () => {
     if (!role) return alert("Please select your role first");
 
     try {
+      // 1️⃣ Firebase Google login
       const result = await signInWithPopup(auth, provider);
-      const token = await result.user.getIdToken();
+      const firebaseToken = await result.user.getIdToken();
 
-      // Save session in localStorage
-      localStorage.setItem("token", token);
+      // 2️⃣ Send to YOUR backend (Railway / Local)
+      const response = await fetch(`${API_BASE}/auth/google`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          token: firebaseToken,
+          email: result.user.email,
+          name: result.user.displayName,
+          photo: result.user.photoURL,
+          role: role,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Backend auth failed");
+      }
+
+      // 3️⃣ Store BACKEND session (not firebase)
+      localStorage.setItem("token", data.token);
+
       localStorage.setItem(
         "user",
         JSON.stringify({
@@ -27,19 +55,19 @@ export default function Signup() {
         })
       );
 
-      // Navigate based on role
+      // 4️⃣ Navigate based on role
       if (role === "ngo") navigate("/ngo-dashboard");
       else navigate("/");
 
       window.location.reload();
+
     } catch (err) {
-      console.log(err);
-      alert("Signup failed");
+      console.log("Signup Error:", err);
+      alert(err.message || "Signup failed");
     }
   };
 
   if (!role) {
-    // Step 1: Choose role
     return (
       <div className="min-h-screen bg-brand-bg text-white flex items-center justify-center px-6">
         <div className="w-full max-w-md text-center">
@@ -63,7 +91,6 @@ export default function Signup() {
     );
   }
 
-  // Step 2: Google Signup
   return (
     <div className="min-h-screen bg-brand-bg text-white">
       <Header />

@@ -23,6 +23,9 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import WhyUs from "./components/WhyUs";
 import Contact from "./pages/Contact";
 
+// ✅ ONLY NEW IMPORT ADDED
+import NobleCause from "./pages/NobleCause";
+
 import { AuthProvider } from "./context/AuthContext";
 
 export default function App() {
@@ -47,6 +50,9 @@ export default function App() {
         <Route path="/why-us" element={<WhyUs />} />
         <Route path="/contact" element={<Contact />} />
 
+        {/* ✅ ONLY NEW ROUTE ADDED */}
+        <Route path="/noble-cause" element={<NobleCause />} />
+
         {/* USER PROFILE */}
         <Route
           path="/profile"
@@ -57,7 +63,7 @@ export default function App() {
           }
         />
 
-        {/* ✅ NGO DASHBOARD – EXACT PATH YOU USE */}
+        {/* NGO DASHBOARD – EXACT PATH YOU USE */}
         <Route
           path="/ngo-dashboard"
           element={

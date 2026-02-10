@@ -66,6 +66,14 @@ export default function Header() {
               Why us ?
             </span>
 
+            {/* ✅ ADDED ONLY THIS BUTTON – NOTHING ELSE TOUCHED */}
+            <span
+              onClick={() => navigate("/noble-cause")}
+              className="hover:text-green-400 cursor-pointer"
+            >
+              Noble Cause
+            </span>
+
             <span
               onClick={() => navigate("/contact")}
               className="hover:text-green-400 cursor-pointer"
@@ -73,7 +81,6 @@ export default function Header() {
               Contact
             </span>
 
-            {/* ✅ FIXED: Donate button visible for ANY logged-in user */}
             {user && (
               <span
                 onClick={() => navigate("/donate")}
@@ -88,7 +95,6 @@ export default function Header() {
           <div className="flex items-center gap-5">
             {user ? (
               <>
-                {/* COINS USING YOUR coin.png */}
                 <div className="flex items-center gap-2 text-green-400">
                   <img
                     src="/coin.png"
