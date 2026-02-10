@@ -1,0 +1,101 @@
+import { useState } from "react";
+import Header from "../components/Header";
+import { signInWithPopup } from "firebase/auth";
+import { auth, provider } from "../firebase";
+import { useNavigate } from "react-router-dom";
+
+export default function Signup() {
+  const [role, setRole] = useState(null); // null = no choice yet
+  const navigate = useNavigate();
+
+  const handleGoogleSignup = async () => {
+    if (!role) return alert("Please select your role first");
+
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const token = await result.user.getIdToken();
+
+      // Save session in localStorage
+      localStorage.setItem("token", token);
+      localStorage.setItem(
+        "user",
+        JSON.stringify({
+          name: result.user.displayName,
+          email: result.user.email,
+          photo: result.user.photoURL,
+          role: role,
+        })
+      );
+
+      // Navigate based on role
+      if (role === "ngo") navigate("/ngo-dashboard");
+      else navigate("/");
+
+      window.location.reload();
+    } catch (err) {
+      console.log(err);
+      alert("Signup failed");
+    }
+  };
+
+  if (!role) {
+    // Step 1: Choose role
+    return (
+      <div className="min-h-screen bg-brand-bg text-white flex items-center justify-center px-6">
+        <div className="w-full max-w-md text-center">
+          <h1 className="text-3xl font-semibold mb-8">Sign up as</h1>
+          <div className="flex flex-col gap-6">
+            <button
+              onClick={() => setRole("user")}
+              className="py-4 rounded-xl bg-green-500 hover:bg-green-600 transition"
+            >
+              🙋 User
+            </button>
+            <button
+              onClick={() => setRole("ngo")}
+              className="py-4 rounded-xl bg-blue-500 hover:bg-blue-600 transition"
+            >
+              🏢 NGO
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Step 2: Google Signup
+  return (
+    <div className="min-h-screen bg-brand-bg text-white">
+      <Header />
+
+      <section className="pt-40 px-6 pb-20 relative flex justify-center">
+        <div className="absolute inset-0 flex justify-center pointer-events-none">
+          <div className="w-[700px] h-[300px] bg-green-500/10 blur-[140px] rounded-full" />
+        </div>
+
+        <div className="relative w-full max-w-md backdrop-blur-xl bg-white/5 border border-white/10 rounded-2xl p-8">
+          <h1 className="text-3xl font-semibold mb-2">
+            Sign up as {role === "user" ? "User" : "NGO"}
+          </h1>
+
+          <div className="my-8 flex items-center gap-4 text-white/30 text-sm">
+            <div className="flex-1 h-px bg-white/10" />
+            Continue with
+            <div className="flex-1 h-px bg-white/10" />
+          </div>
+
+          <button
+            onClick={handleGoogleSignup}
+            className="w-full flex items-center justify-center gap-3 py-3 rounded-lg border border-white/10 bg-white/5"
+          >
+            <img
+              src="https://www.svgrepo.com/show/475656/google-color.svg"
+              className="w-5 h-5"
+            />
+            <span className="text-white/80">Sign up with Google</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
